@@ -10,7 +10,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { PropertiesService } from './properties.service';
-import { CurrentUser, Permissions, Roles } from '../common/decorators/auth.decorators';
+import { CurrentUser, Permissions, Public, Roles } from '../common/decorators/auth.decorators';
 import { PropertyQueryDto, CreatePropertyDto } from './dto/property.dto';
 
 @ApiTags('properties')
@@ -19,33 +19,39 @@ export class PropertiesController {
   constructor(private readonly service: PropertiesService) {}
 
   /** Paginated, filtered search (SRS §25, §92). Public. */
+  @Public()
   @Get()
   @ApiOperation({ summary: 'Search properties (public, server-side filtered)' })
   search(@Query() q: PropertyQueryDto, @CurrentUser() user?: { sub: string; role: string }) {
     return this.service.search(q, user);
   }
 
+  @Public()
   @Get('featured')
   featured(@CurrentUser() user?: { role: string }) {
     return this.service.featured(user);
   }
 
+  @Public()
   @Get('recent')
   recent(@CurrentUser() user?: { role: string }) {
     return this.service.recent(user);
   }
 
+  @Public()
   @Get('verified')
   verified(@CurrentUser() user?: { role: string }) {
     return this.service.verified(user);
   }
 
+  @Public()
   @Get('locations/popular')
   popularLocations() {
     return this.service.popularLocations();
   }
 
   /** Property details (SRS §28). Public — admin-only location fields stripped. */
+  @Public()
   @Get(':id')
   getById(@Param('id') id: string, @CurrentUser() user?: { role: string }) {
     return this.service.getById(id, user);
